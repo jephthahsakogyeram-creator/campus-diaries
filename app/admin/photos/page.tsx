@@ -41,7 +41,10 @@ export default function AdminPhotosPage() {
 
     const { error: uploadError } = await supabase.storage
       .from("gallery")
-      .upload(filePath, file);
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        upsert: false, // <-- Crucial fix to bypass RLS error
+      });
 
     if (uploadError) {
       alert("Error uploading image: " + uploadError.message);

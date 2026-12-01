@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/utils/supabase";
-import { uploadPhoto } from "./actions"; // <-- Import the server action
 import Link from "next/link";
 
 type Photo = {
@@ -34,31 +33,50 @@ export default function AdminPhotosPage() {
 
     setUploading(true);
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("caption", caption);
-    formData.append("alt", alt);
+    // 1. Get the current session to ensure we are authenticated
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      alert("You are not logged in. Please log in again.");
+      setUploading(false);
+      return;
+    }
 
-    try {
-      // Call the server action
-      await uploadPhoto(formData);
-      
+    // 2. Upload to Storage
+    const fileExt = file.name.split(".").pop();
+    const fileName = `${Math.random()}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("gallery")
+      .upload(fileName, file, { upsert: false });
+
+    if (uploadError) {
+      alert("Error uploading image: " + uploadError.message);
+      setUploading(false);
+      return;
+    }
+
+    // 3. Get Public URL
+    const { data: { publicUrl } } = supabase.storage.from("gallery").getPublicUrl(fileName);
+
+    // 4. Save to Database
+    const { error: dbError } = await supabase.from("photos").insert({
+      url: publicUrl,
+      caption,
+      alt,
+    });
+
+    if (dbError) {
+      alert("Error saving to database: " + dbError.message);
+    } else {
       setCaption("");
       setAlt("");
       setFile(null);
-      
-      // Wait a tiny moment before refreshing the list to prevent React conflict
-      setTimeout(() => {
-        fetchPhotos();
-      }, 500);
-      
-    } catch (error: any) {
-      alert("Error uploading image: " + error.message);
-    } finally {
-      setUploading(false);
+      fetchPhotos();
     }
+    
+    setUploading(false);
   };
-  
+
   const handleDelete = async (id: string, url: string) => {
     if (!confirm("Are you sure you want to delete this photo?")) return;
 

@@ -1,9 +1,9 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
-import ThemeProvider from "@/components/ThemeProvider";
+import ThemeProvider from "@/components/ThemeProvider"; // <-- Added
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -34,6 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
+    // Added suppressHydrationWarning to prevent errors from the theme script
     <html 
       lang="en" 
       className={`${fraunces.variable} ${inter.variable}`} 
@@ -41,6 +42,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">
+        {/* Wrapped everything in ThemeProvider */}
         <ThemeProvider>
           <Nav />
           <main className="flex-1">{children}</main>

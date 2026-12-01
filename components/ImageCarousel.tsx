@@ -26,6 +26,7 @@ export default function ImageCarousel() {
   const images = [
     { src: "/hero.jpg", alt: "Students working together" },
     { src: "/hero2.jpg", alt: "Campus Diaries team" }, 
+     { src: "/hero3.jpg", alt: "Campus life" },
   ];
 
   return (

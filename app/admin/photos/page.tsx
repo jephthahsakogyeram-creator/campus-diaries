@@ -46,14 +46,19 @@ export default function AdminPhotosPage() {
       setCaption("");
       setAlt("");
       setFile(null);
-      fetchPhotos();
+      
+      // Wait a tiny moment before refreshing the list to prevent React conflict
+      setTimeout(() => {
+        fetchPhotos();
+      }, 500);
+      
     } catch (error: any) {
       alert("Error uploading image: " + error.message);
     } finally {
       setUploading(false);
     }
   };
-
+  
   const handleDelete = async (id: string, url: string) => {
     if (!confirm("Are you sure you want to delete this photo?")) return;
 

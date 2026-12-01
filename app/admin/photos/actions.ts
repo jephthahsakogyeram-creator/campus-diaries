@@ -50,5 +50,5 @@ export async function uploadPhoto(formData: FormData) {
 
   if (dbError) throw new Error(dbError.message);
 
-  return { success: true };
+  return;
 }

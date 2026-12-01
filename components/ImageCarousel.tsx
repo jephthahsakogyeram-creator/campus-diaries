@@ -24,7 +24,7 @@ export default function ImageCarousel() {
   }, [emblaApi, onSelect]);
 
   const images = [
-    { src: "/hero2.jpeg", alt: "Campus life" },
+    { src: "/hero2.jpg", alt: "members working" },
     { src: "/hero3.jpg", alt: "Campus events" },
   ];
 

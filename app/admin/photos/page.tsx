@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/utils/supabase";
+import { uploadPhoto } from "./actions"; // <-- Import the server action
 import Link from "next/link";
 
 type Photo = {
@@ -18,7 +19,6 @@ export default function AdminPhotosPage() {
   const [alt, setAlt] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
-  // Fetch existing photos on load
   useEffect(() => {
     fetchPhotos();
   }, []);
@@ -34,53 +34,31 @@ export default function AdminPhotosPage() {
 
     setUploading(true);
 
-    // 1. Upload the file to Supabase Storage
-    const fileExt = file.name.split(".").pop();
-    const fileName = `${Math.random()}.${fileExt}`;
-    const filePath = `${fileName}`;
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("caption", caption);
+    formData.append("alt", alt);
 
-    const { error: uploadError } = await supabase.storage
-      .from("gallery")
-      .upload(filePath, file, {
-        cacheControl: "3600",
-        upsert: false, // <-- Crucial fix to bypass RLS error
-      });
-
-    if (uploadError) {
-      alert("Error uploading image: " + uploadError.message);
-      setUploading(false);
-      return;
-    }
-
-    // 2. Get the public URL of the uploaded image
-    const { data: { publicUrl } } = supabase.storage.from("gallery").getPublicUrl(filePath);
-
-    // 3. Save the record to the database
-    const { error: dbError } = await supabase.from("photos").insert({
-      url: publicUrl,
-      caption: caption,
-      alt: alt,
-    });
-
-    if (dbError) {
-      alert("Error saving to database: " + dbError.message);
-    } else {
+    try {
+      // Call the server action
+      await uploadPhoto(formData);
+      
       setCaption("");
       setAlt("");
       setFile(null);
       fetchPhotos();
+    } catch (error: any) {
+      alert("Error uploading image: " + error.message);
+    } finally {
+      setUploading(false);
     }
-    
-    setUploading(false);
   };
 
   const handleDelete = async (id: string, url: string) => {
     if (!confirm("Are you sure you want to delete this photo?")) return;
 
-    // Delete from DB
     await supabase.from("photos").delete().eq("id", id);
     
-    // Extract the file name from the URL to delete from storage
     const fileName = url.split("/").pop();
     if (fileName) {
       await supabase.storage.from("gallery").remove([fileName]);
@@ -97,7 +75,6 @@ export default function AdminPhotosPage() {
       
       <h1 className="text-4xl font-serif text-ink mb-8">Manage Gallery</h1>
 
-      {/* Upload Form */}
       <form onSubmit={handleUpload} className="mb-12 rounded-sm border border-line bg-paper-deep p-6 max-w-2xl">
         <h2 className="text-xl font-serif mb-4">Upload New Photo</h2>
         <div className="flex flex-col gap-4">
@@ -131,7 +108,6 @@ export default function AdminPhotosPage() {
         </div>
       </form>
 
-      {/* Photo List */}
       <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
         {photos.map((photo) => (
           <div key={photo.id} className="group relative overflow-hidden rounded-sm border border-line bg-paper">

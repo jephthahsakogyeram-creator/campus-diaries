@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
@@ -24,9 +24,8 @@ export default function ImageCarousel() {
   }, [emblaApi, onSelect]);
 
   const images = [
-    { src: "/hero.jpg", alt: "Students working together" },
-    { src: "/hero2.jpg", alt: "Campus Diaries team" }, 
-     { src: "/hero3.jpg", alt: "Campus life" },
+    { src: "/hero2.jpeg", alt: "Campus life" },
+    { src: "/hero3.jpg", alt: "Campus events" },
   ];
 
   return (
